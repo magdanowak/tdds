@@ -8,6 +8,8 @@ def load_titanic_data(path):
 
 def fill_missing_age(df: pd.DataFrame, strategy: str = "median") -> pd.DataFrame:
     """Fill missing Age values with a given strategy."""
+    if df['Age'].isnull().all():
+        raise ValueError("All values are null")
     df = df.copy()
     if strategy == "median":
         fill_value = df['Age'].median()
