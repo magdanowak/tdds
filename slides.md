@@ -252,6 +252,12 @@ def test_mean_strategy(df):
 def test_raises_when_strategy_unknown(df):
     with pytest.raises(ValueError, match="Unknown strategy"):
         fill_missing_age(df, strategy="mode")
+
+def test_raises_when_all_values_null():
+    df = pd.DataFrame({"Age": [None, None]})
+    with pytest.raises(ValueError, match="All values are null"):
+        fill_missing_age(df)
+
 ```
 
 ---

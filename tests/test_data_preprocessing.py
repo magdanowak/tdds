@@ -40,4 +40,4 @@ def test_raises_when_strategy_unknown(df):
 def test_raises_when_all_values_null():
     df = pd.DataFrame({"Age": [None, None]})
     with pytest.raises(ValueError, match="All values are null"):
-        print(fill_missing_age(df))
+        fill_missing_age(df)
