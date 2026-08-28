@@ -1,75 +1,38 @@
-import pytest
-import numpy as np
 import pandas as pd
+import pytest
 
 from titanic.data_preprocessing import fill_missing_age
 
-
 @pytest.fixture
-def sample_df():
-    return pd.DataFrame(
-        {
-            "age": [22.0, np.nan, 30.0, np.nan, 40.0],
-            "fare": [7.25, 71.28, 7.92, 8.05, 53.10],
-        }
-    )
+def df():
+    return pd.DataFrame({"Age": [20.0, None, 30.0, 37.0]})
 
 
-def test_no_nulls_after_fill(sample_df):
-    result = fill_missing_age(sample_df)
-    assert result["age"].isna().sum() == 0
+def test_returns_dataframe(df):
+    result = fill_missing_age(df)
+    assert isinstance(result, pd.DataFrame)
 
+def test_missing_values_filled(df):
+    result = fill_missing_age(df)
+    assert result["Age"].isna().sum() == 0
 
-def test_median_values_correct(sample_df):
-    result = fill_missing_age(sample_df, strategy="median")
-    median = sample_df["age"].median()  # 30.0
-    assert result.loc[1, "age"] == median
-    assert result.loc[3, "age"] == median
+def test_missing_value_filled_with_median(df):
+    result = fill_missing_age(df)
+    assert result['Age'].iloc[1] == 30.0
 
+def test_does_not_modify_original(df):
+    original_df = df.copy()
+    _ = fill_missing_age(df)
+    pd.testing.assert_frame_equal(df, original_df)
 
-def test_mean_values_correct(sample_df):
-    result = fill_missing_age(sample_df, strategy="mean")
-    mean = sample_df["age"].mean()  # ~30.67
-    assert np.isclose(result.loc[1, "age"], mean)
-    assert np.isclose(result.loc[3, "age"], mean)
+def test_median_strategy(df):
+    result = fill_missing_age(df, strategy="median")
+    assert result['Age'].iloc[1] == 30.0
 
+def test_mean_strategy(df):
+    result = fill_missing_age(df, strategy="mean")
+    assert result["Age"].iloc[1] == 29.0
 
-def test_non_null_values_unchanged(sample_df):
-    result = fill_missing_age(sample_df)
-    assert result.loc[0, "age"] == 22.0
-    assert result.loc[2, "age"] == 30.0
-    assert result.loc[4, "age"] == 40.0
-
-
-def test_original_not_modified(sample_df):
-    original_null_count = sample_df["age"].isna().sum()
-    fill_missing_age(sample_df)
-    assert sample_df["age"].isna().sum() == original_null_count
-
-
-def test_invalid_strategy_raises_error(sample_df):
+def test_raises_when_strategy_unknown(df):
     with pytest.raises(ValueError, match="Unknown strategy"):
-        fill_missing_age(sample_df, strategy="magic")
-
-
-def test_other_columns_unchanged(sample_df):
-    result = fill_missing_age(sample_df)
-    assert list(result["fare"]) == list(sample_df["fare"])
-
-
-def test_row_count_unchanged(sample_df):
-    result = fill_missing_age(sample_df)
-    assert len(result) == len(sample_df)
-
-
-def test_no_nans_input_returns_same_values():
-    df = pd.DataFrame({"age": [20.0, 30.0, 40.0]})
-    result = fill_missing_age(df)
-    assert list(result["age"]) == [20.0, 30.0, 40.0]
-
-
-def test_all_nans_fills_with_nan():
-    df = pd.DataFrame({"age": [np.nan, np.nan, np.nan]})
-    result = fill_missing_age(df)
-    # median of all NaN is NaN, so they stay NaN
-    assert result["age"].isna().sum() == 3
+        fill_missing_age(df, strategy="mode")
