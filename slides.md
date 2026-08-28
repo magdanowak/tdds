@@ -261,7 +261,7 @@ def test_raises_when_strategy_unknown(df):
 ==================================== test session starts ====================================
 platform win32 -- Python 3.12.6, pytest-9.1.1, pluggy-1.6.0
 rootdir: C:\Users\magda\PycharmProjects\TestDrivenDS
-collected 7 items                                                                            
+collected 8 items                                                                            
 
 tests\test_data_preprocessing.py ........                                              [100%]
 
