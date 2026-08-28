@@ -6,15 +6,16 @@ def load_titanic_data(path):
     return pd.read_csv(path)
 
 
-def fill_missing_age(df: pd.DataFrame, strategy: str = "median"):
+def fill_missing_age(df: pd.DataFrame, strategy: str = "median") -> pd.DataFrame:
     """Fill missing Age values with a given strategy."""
     df = df.copy()
     if strategy == "median":
-        df["age"] = df["age"].fillna(df["age"].median())
+        fill_value = df['Age'].median()
     elif strategy == "mean":
-        df["age"] = df["age"].fillna(df["age"].mean())
+        fill_value = df['Age'].mean()
     else:
-        raise ValueError(f"Unknown strategy: {strategy}")
+        raise ValueError("Unknown strategy")
+    df['Age'] = df['Age'].fillna(fill_value)
     return df
 
 
